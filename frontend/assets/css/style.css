@@ -1,0 +1,182 @@
+/* Diabetes Patient Record Management System (DPRMS) - Clinic Theme */
+
+:root {
+    --dprms-navy: #152c4e;
+    --dprms-navy-dark: #0e1f38;
+    --dprms-navy-light: #eef3f9;
+    --dprms-green: #198754;
+    --dprms-red: #dc3545;
+}
+
+body {
+    background-color: #f4f6f9;
+    color: #212529;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.main-content {
+    flex: 1;
+}
+
+/* Navbar */
+.navbar-dprms {
+    background-color: var(--dprms-navy);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.navbar-dprms .navbar-brand {
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    color: #ffffff;
+}
+
+.navbar-dprms .nav-link {
+    color: rgba(255, 255, 255, 0.85);
+    font-weight: 500;
+    padding: 0.5rem 0.9rem;
+    border-radius: 0.375rem;
+}
+
+.navbar-dprms .nav-link:hover,
+.navbar-dprms .nav-link.active {
+    color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+/* Role badges */
+.badge-doctor {
+    background-color: var(--dprms-green);
+    color: #ffffff;
+}
+
+.badge-nurse {
+    background-color: #0d6efd;
+    color: #ffffff;
+}
+
+/* Cards and headers */
+.card-clinic {
+    border: 1px solid #e2e8f0;
+    border-radius: 0.5rem;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+}
+
+.card-header-navy {
+    background-color: var(--dprms-navy);
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.btn-navy {
+    background-color: var(--dprms-navy);
+    border-color: var(--dprms-navy);
+    color: #ffffff;
+}
+
+.btn-navy:hover {
+    background-color: var(--dprms-navy-dark);
+    border-color: var(--dprms-navy-dark);
+    color: #ffffff;
+}
+
+/* Login screen */
+.login-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--dprms-navy) 0%, #24477a 100%);
+    padding: 1.5rem;
+}
+
+.login-card {
+    max-width: 430px;
+    width: 100%;
+    border: none;
+    border-radius: 0.75rem;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+}
+
+.login-brand-bar {
+    background-color: var(--dprms-navy);
+    color: #ffffff;
+    border-top-left-radius: 0.75rem;
+    border-top-right-radius: 0.75rem;
+    padding: 1.5rem;
+    text-align: center;
+}
+
+/* Patient status & reading badges */
+.badge-active {
+    background-color: var(--dprms-green);
+    color: #ffffff;
+}
+
+.badge-archived {
+    background-color: #6c757d;
+    color: #ffffff;
+}
+
+.badge-abnormal {
+    background-color: var(--dprms-red);
+    color: #ffffff;
+}
+
+.badge-normal {
+    background-color: var(--dprms-green);
+    color: #ffffff;
+}
+
+/* Audit action badges */
+.badge-audit-view {
+    background-color: #0dcaf0;
+    color: #000000;
+}
+
+.badge-audit-add {
+    background-color: var(--dprms-green);
+    color: #ffffff;
+}
+
+.badge-audit-edit {
+    background-color: #ffc107;
+    color: #000000;
+}
+
+.badge-audit-archive {
+    background-color: var(--dprms-red);
+    color: #ffffff;
+}
+
+/* Graph legend swatches */
+.legend-dot {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: middle;
+}
+
+.legend-dot-lg {
+    width: 15px;
+    height: 15px;
+}
+
+.legend-line-dashed {
+    display: inline-block;
+    width: 24px;
+    border-top: 2px dashed;
+    margin-right: 6px;
+    vertical-align: middle;
+}
+
+/* Footer */
+.footer-dprms {
+    background-color: #ffffff;
+    border-top: 1px solid #e2e8f0;
+    color: #6c757d;
+    font-size: 0.875rem;
+}
