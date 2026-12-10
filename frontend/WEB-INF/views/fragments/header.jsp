@@ -77,3 +77,10 @@
             </div>
             <c:remove var="flashSuccess" scope="session" />
         </c:if>
+        <c:if test="${not empty sessionScope.flashError}">
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <c:out value="${sessionScope.flashError}" />
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            <c:remove var="flashError" scope="session" />
+        </c:if>

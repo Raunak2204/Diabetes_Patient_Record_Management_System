@@ -28,9 +28,13 @@ public class PatientListServlet extends HttpServlet {
             return;
         }
 
+        String role = RoleUtil.getSessionRole(request);
         String query = request.getParameter("q");
         String status = request.getParameter("status");
-        if (status == null || status.isBlank()) {
+        if (!"Doctor".equals(role)) {
+            // Nurses only see ACTIVE patients in the directory
+            status = "ACTIVE";
+        } else if (status == null || status.isBlank()) {
             status = "ALL";
         }
 

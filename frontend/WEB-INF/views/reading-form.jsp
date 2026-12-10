@@ -36,11 +36,6 @@
                         <label for="patientId" class="form-label">Patient <span class="text-danger">*</span></label>
                         <select class="form-select" id="patientId" name="patientId" required>
                             <option value="">Select patient...</option>
-                            <c:if test="${not empty selectedPatient && selectedPatient.archived}">
-                                <option value="<c:out value='${selectedPatient.id}' />" selected>
-                                    #<c:out value="${selectedPatient.id}" /> - <c:out value="${selectedPatient.name}" /> (ARCHIVED)
-                                </option>
-                            </c:if>
                             <c:forEach var="p" items="${activePatients}">
                                 <option value="<c:out value='${p.id}' />"
                                     ${selectedPatientId == p.id ? 'selected' : ''}>

@@ -45,6 +45,9 @@ public class PatientViewServlet extends HttpServlet {
                 response.sendRedirect(request.getContextPath() + "/patients");
                 return;
             }
+            if (patient.isArchived() && !RoleUtil.requireDoctor(request, response)) {
+                return;
+            }
 
             List<Reading> recentReadings = readingDAO.findLatestByPatientId(patientId, 5);
             BigDecimal latestHba1c = readingDAO.findLatestHbA1c(patientId);

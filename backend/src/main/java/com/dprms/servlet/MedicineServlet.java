@@ -79,6 +79,11 @@ public class MedicineServlet extends HttpServlet {
                 response.sendRedirect(request.getContextPath() + "/patients");
                 return;
             }
+            if (patient.isArchived()) {
+                request.getSession().setAttribute("flashError", "Archived patient records are read-only and cannot be modified.");
+                response.sendRedirect(request.getContextPath() + "/medicines?patientId=" + patientId);
+                return;
+            }
 
             if ("addMedicine".equals(formAction)) {
                 handleAddMedicine(request, response, patient, userId, role);

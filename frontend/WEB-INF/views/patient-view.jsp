@@ -24,14 +24,18 @@
     </div>
 
     <div class="d-flex flex-wrap gap-2">
-        <a href="${pageContext.request.contextPath}/readings/add?patientId=${patient.id}"
-           class="btn btn-success btn-sm">Add Reading</a>
+        <c:if test="${not patient.archived}">
+            <a href="${pageContext.request.contextPath}/readings/add?patientId=${patient.id}"
+               class="btn btn-success btn-sm">Add Reading</a>
+        </c:if>
         <a href="${pageContext.request.contextPath}/readings/graph?patientId=${patient.id}"
            class="btn btn-navy btn-sm">View Graph</a>
 
         <c:if test="${sessionScope.role == 'Doctor'}">
-            <a href="${pageContext.request.contextPath}/patients/edit?id=${patient.id}"
-               class="btn btn-outline-primary btn-sm">Edit</a>
+            <c:if test="${not patient.archived}">
+                <a href="${pageContext.request.contextPath}/patients/edit?id=${patient.id}"
+                   class="btn btn-outline-primary btn-sm">Edit</a>
+            </c:if>
             <a href="${pageContext.request.contextPath}/medicines?patientId=${patient.id}"
                class="btn btn-outline-dark btn-sm">Medicines and Allergies</a>
             <c:if test="${not patient.archived}">

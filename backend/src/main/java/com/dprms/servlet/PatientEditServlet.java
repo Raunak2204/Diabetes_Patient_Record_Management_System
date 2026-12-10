@@ -40,6 +40,11 @@ public class PatientEditServlet extends HttpServlet {
                 response.sendRedirect(request.getContextPath() + "/patients");
                 return;
             }
+            if (patient.isArchived()) {
+                request.getSession().setAttribute("flashError", "Archived patient records are read-only and cannot be edited.");
+                response.sendRedirect(request.getContextPath() + "/patients/view?id=" + patientId);
+                return;
+            }
             request.setAttribute("mode", "edit");
             request.setAttribute("patient", patient);
             request.getRequestDispatcher("/WEB-INF/views/patient-form.jsp").forward(request, response);
@@ -73,6 +78,17 @@ public class PatientEditServlet extends HttpServlet {
         }
 
         try {
+            Patient existing = patientDAO.findById(patientId);
+            if (existing == null) {
+                response.sendRedirect(request.getContextPath() + "/patients");
+                return;
+            }
+            if (existing.isArchived()) {
+                request.getSession().setAttribute("flashError", "Archived patient records are read-only and cannot be edited.");
+                response.sendRedirect(request.getContextPath() + "/patients/view?id=" + patientId);
+                return;
+            }
+
             boolean updated = patientDAO.update(patient);
             if (!updated) {
                 response.sendRedirect(request.getContextPath() + "/patients");

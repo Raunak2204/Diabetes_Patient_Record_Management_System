@@ -14,9 +14,11 @@
             Blood Sugar Trend &mdash; <c:out value="${patient.name}" />
         </h2>
     </div>
-    <a href="${pageContext.request.contextPath}/readings/add?patientId=${patient.id}" class="btn btn-success btn-sm">
-        + Add Reading
-    </a>
+    <c:if test="${not patient.archived}">
+        <a href="${pageContext.request.contextPath}/readings/add?patientId=${patient.id}" class="btn btn-success btn-sm">
+            + Add Reading
+        </a>
+    </c:if>
 </div>
 
 <div class="card card-clinic mb-4">

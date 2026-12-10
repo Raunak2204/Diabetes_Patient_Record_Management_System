@@ -16,6 +16,12 @@
     </span>
 </div>
 
+<c:if test="${patient.archived}">
+    <div class="alert alert-secondary" role="alert">
+        <strong>Archived Record:</strong> This patient record is read-only. New medicines and clinical edits are disabled.
+    </div>
+</c:if>
+
 <c:if test="${not empty error}">
     <div class="alert alert-danger" role="alert">
         <c:out value="${error}" />
@@ -63,37 +69,39 @@
             </div>
         </div>
 
-        <div class="card card-clinic">
-            <div class="card-header card-header-navy">Add New Medicine</div>
-            <div class="card-body">
-                <form method="post" action="${pageContext.request.contextPath}/medicines">
-                    <input type="hidden" name="patientId" value="<c:out value='${patient.id}' />">
-                    <input type="hidden" name="formAction" value="addMedicine">
+        <c:if test="${not patient.archived}">
+            <div class="card card-clinic">
+                <div class="card-header card-header-navy">Add New Medicine</div>
+                <div class="card-body">
+                    <form method="post" action="${pageContext.request.contextPath}/medicines">
+                        <input type="hidden" name="patientId" value="<c:out value='${patient.id}' />">
+                        <input type="hidden" name="formAction" value="addMedicine">
 
-                    <div class="row g-3 mb-3">
-                        <div class="col-md-5">
-                            <label for="medName" class="form-label">Medicine Name <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" id="medName" name="name" maxlength="100" required
-                                   value="<c:out value='${medNameVal}' />" placeholder="e.g., Metformin">
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-5">
+                                <label for="medName" class="form-label">Medicine Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="medName" name="name" maxlength="100" required
+                                       value="<c:out value='${medNameVal}' />" placeholder="e.g., Metformin">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="medDose" class="form-label">Dose <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="medDose" name="dose" maxlength="100" required
+                                       value="<c:out value='${medDoseVal}' />" placeholder="e.g., 500mg twice daily">
+                            </div>
+                            <div class="col-md-3">
+                                <label for="startDate" class="form-label">Start Date <span class="text-danger">*</span></label>
+                                <input type="date" class="form-control" id="startDate" name="startDate" required
+                                       value="<c:out value='${todayDate}' />">
+                            </div>
                         </div>
-                        <div class="col-md-4">
-                            <label for="medDose" class="form-label">Dose <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" id="medDose" name="dose" maxlength="100" required
-                                   value="<c:out value='${medDoseVal}' />" placeholder="e.g., 500mg twice daily">
-                        </div>
-                        <div class="col-md-3">
-                            <label for="startDate" class="form-label">Start Date <span class="text-danger">*</span></label>
-                            <input type="date" class="form-control" id="startDate" name="startDate" required
-                                   value="<c:out value='${todayDate}' />">
-                        </div>
-                    </div>
 
-                    <div class="d-flex justify-content-end">
-                        <button type="submit" class="btn btn-success">Add Medicine</button>
-                    </div>
-                </form>
+                        <div class="d-flex justify-content-end">
+                            <button type="submit" class="btn btn-success">Add Medicine</button>
+                        </div>
+                    </form>
+                </div>
             </div>
-        </div>
+        </c:if>
     </div>
 
     <!-- Right column: Allergies & Doctor's Notes -->
@@ -101,26 +109,59 @@
         <div class="card card-clinic">
             <div class="card-header card-header-navy">Allergies &amp; Doctor's Notes</div>
             <div class="card-body">
-                <form method="post" action="${pageContext.request.contextPath}/medicines">
-                    <input type="hidden" name="patientId" value="<c:out value='${patient.id}' />">
-                    <input type="hidden" name="formAction" value="updateClinical">
+                <c:choose>
+                    <c:when test="${patient.archived}">
+                        <div class="mb-3">
+                            <h6 class="text-muted text-uppercase small mb-1">Known Allergies</h6>
+                            <p class="mb-0">
+                                <c:choose>
+                                    <c:when test="${not empty patient.allergies}">
+                                        <span class="text-danger fw-semibold"><c:out value="${patient.allergies}" /></span>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <span class="text-muted">No known allergies recorded.</span>
+                                    </c:otherwise>
+                                </c:choose>
+                            </p>
+                        </div>
+                        <hr>
+                        <div>
+                            <h6 class="text-muted text-uppercase small mb-1">Doctor's Notes</h6>
+                            <p class="mb-0">
+                                <c:choose>
+                                    <c:when test="${not empty patient.doctorNotes}">
+                                        <c:out value="${patient.doctorNotes}" />
+                                    </c:when>
+                                    <c:otherwise>
+                                        <span class="text-muted">No clinical notes recorded.</span>
+                                    </c:otherwise>
+                                </c:choose>
+                            </p>
+                        </div>
+                    </c:when>
+                    <c:otherwise>
+                        <form method="post" action="${pageContext.request.contextPath}/medicines">
+                            <input type="hidden" name="patientId" value="<c:out value='${patient.id}' />">
+                            <input type="hidden" name="formAction" value="updateClinical">
 
-                    <div class="mb-3">
-                        <label for="allergies" class="form-label">Known Allergies</label>
-                        <textarea class="form-control" id="allergies" name="allergies" rows="3"
-                                  placeholder="e.g., Sulfa drugs, Penicillin (leave blank if none)"><c:out value="${patient.allergies}" /></textarea>
-                    </div>
+                            <div class="mb-3">
+                                <label for="allergies" class="form-label">Known Allergies</label>
+                                <textarea class="form-control" id="allergies" name="allergies" rows="3"
+                                          placeholder="e.g., Sulfa drugs, Penicillin (leave blank if none)"><c:out value="${patient.allergies}" /></textarea>
+                            </div>
 
-                    <div class="mb-4">
-                        <label for="doctorNotes" class="form-label">Doctor's Notes</label>
-                        <textarea class="form-control" id="doctorNotes" name="doctorNotes" rows="5"
-                                  placeholder="Clinical observations, diet advice, follow-up instructions..."><c:out value="${patient.doctorNotes}" /></textarea>
-                    </div>
+                            <div class="mb-4">
+                                <label for="doctorNotes" class="form-label">Doctor's Notes</label>
+                                <textarea class="form-control" id="doctorNotes" name="doctorNotes" rows="5"
+                                          placeholder="Clinical observations, diet advice, follow-up instructions..."><c:out value="${patient.doctorNotes}" /></textarea>
+                            </div>
 
-                    <div class="d-grid">
-                        <button type="submit" class="btn btn-navy">Save Allergies &amp; Notes</button>
-                    </div>
-                </form>
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-navy">Save Allergies &amp; Notes</button>
+                            </div>
+                        </form>
+                    </c:otherwise>
+                </c:choose>
             </div>
         </div>
     </div>

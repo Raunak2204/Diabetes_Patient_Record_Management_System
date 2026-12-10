@@ -84,6 +84,8 @@ public class ReadingAddServlet extends HttpServlet {
 
             if (patient == null) {
                 error = "Please select a valid patient.";
+            } else if (patient.isArchived()) {
+                error = "Cannot add readings to an archived patient.";
             } else if (valueStr == null || valueStr.isBlank()) {
                 error = "Blood sugar value (mg/dL) is required.";
             } else {
@@ -155,10 +157,14 @@ public class ReadingAddServlet extends HttpServlet {
     private void populateFormOptions(HttpServletRequest request, Integer patientId) throws SQLException {
         List<Patient> activePatients = patientDAO.findAllActive();
         request.setAttribute("activePatients", activePatients);
-        request.setAttribute("selectedPatientId", patientId);
         if (patientId != null) {
             Patient selectedPatient = patientDAO.findById(patientId);
-            request.setAttribute("selectedPatient", selectedPatient);
+            if (selectedPatient != null && !selectedPatient.isArchived()) {
+                request.setAttribute("selectedPatient", selectedPatient);
+                request.setAttribute("selectedPatientId", patientId);
+            } else {
+                request.setAttribute("selectedPatientId", null);
+            }
         }
     }
 }

@@ -44,6 +44,9 @@ public class ReadingGraphServlet extends HttpServlet {
                 response.sendRedirect(request.getContextPath() + "/patients");
                 return;
             }
+            if (patient.isArchived() && !RoleUtil.requireDoctor(request, response)) {
+                return;
+            }
 
             List<Reading> readings = readingDAO.findAllByPatientIdAsc(patientId);
 
