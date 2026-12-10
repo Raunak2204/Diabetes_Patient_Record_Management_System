@@ -2,6 +2,18 @@
 
 A clinic Electronic Health Record (EHR) web application built with **Java 17**, **Jakarta Servlets & JSP (Tomcat 10.1+)**, **JSTL 3.0**, **MySQL 8 (JDBC)**, **jBCrypt**, **Bootstrap 5**, and **Chart.js**.
 
+## Live Demo
+- **Live App:** [Diabetes Patient Record Management System](https://diabetes-patient-record-management-system.onrender.com)
+- **Note:** Hosted on Render's free tier, so the first visit after inactivity may take 30–60 seconds to wake up.
+
+### Demo Accounts
+| Role | Username | Password |
+| :--- | :--- | :--- |
+| Doctor | `drsample` | `Doctor@123` |
+| Nurse | `nurse01` | `Nurse@123` |
+
+---
+
 ## Core Clinic Principles
 1. **Role-Based Access Control (Doctor vs. Nurse):** Checked inside every servlet on the server side (`RoleUtil`) as well as in navigation menus. Unauthorized access returns HTTP 403 (`Access Restricted`).
 2. **Complete Audit Trail:** Every `VIEW`, `ADD`, `EDIT`, and `ARCHIVE` action is recorded through `AuditLogger.log(userId, role, patientId, action)`.
@@ -65,7 +77,7 @@ mysql -u root -p < database/seed.sql
 This creates the `dprms` database with 5 tables (`users`, `patients`, `readings`, `medicines`, `audit_log`) and loads **dummy-only** clinic data (including 6 dummy patients `101`–`106` and 7 blood sugar readings for patient `101`).
 
 ### 3. Configure Database Credentials (One Place)
-Edit `backend/src/main/resources/db.properties` to match your local MySQL username and password:
+Edit `backend/src/main/resources/db.properties` to match your local MySQL username and password (for cloud/Docker deployments using `Dockerfile`, you can instead set `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` environment variables, which override `db.properties`):
 ```properties
 db.driver=com.mysql.cj.jdbc.Driver
 db.url=jdbc:mysql://localhost:3306/dprms?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
