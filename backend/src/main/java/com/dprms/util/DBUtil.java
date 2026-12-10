@@ -1,23 +1,23 @@
 package com.dprms.util;
 
+import com.zaxxer.hikari.HikariConfig;
+import com.zaxxer.hikari.HikariDataSource;
 import java.io.IOException;
 import java.io.InputStream;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.Properties;
 
 /**
- * Central database connection utility reading credentials from environment
- * variables (DB_URL, DB_USERNAME, DB_PASSWORD) with fallback to db.properties.
+ * Central database connection utility backed by a HikariCP connection pool.
+ * Reads credentials from environment variables (DB_URL, DB_USERNAME, DB_PASSWORD)
+ * with fallback to db.properties.
  */
 public final class DBUtil {
 
     private static final String PROPERTIES_FILE = "db.properties";
     private static final String DEFAULT_DRIVER = "com.mysql.cj.jdbc.Driver";
-    private static String url;
-    private static String username;
-    private static String password;
+    private static final HikariDataSource DATA_SOURCE;
 
     static {
         Properties props = new Properties();
@@ -26,16 +26,44 @@ public final class DBUtil {
                 props.load(in);
             }
             String driver = props.getProperty("db.driver", DEFAULT_DRIVER);
-            url = resolveConfig("DB_URL", props, "db.url");
-            username = resolveConfig("DB_USERNAME", props, "db.username");
-            password = resolveConfig("DB_PASSWORD", props, "db.password");
+            String url = resolveConfig("DB_URL", props, "db.url");
+            String username = resolveConfig("DB_USERNAME", props, "db.username");
+            String password = resolveConfig("DB_PASSWORD", props, "db.password");
             if (url == null || username == null || password == null) {
                 throw new IllegalStateException(
                         "Missing database configuration: set DB_URL, DB_USERNAME, DB_PASSWORD or provide "
                                 + PROPERTIES_FILE + " on the classpath.");
             }
-            Class.forName(driver);
-        } catch (IOException | ClassNotFoundException e) {
+
+            HikariConfig config = new HikariConfig();
+            config.setPoolName("DPRMS-HikariPool");
+            config.setDriverClassName(driver);
+            config.setJdbcUrl(url);
+            config.setUsername(username);
+            config.setPassword(password);
+
+            // Sized for Aiven & Render free-tier limits
+            config.setMaximumPoolSize(5);
+            config.setMinimumIdle(2);
+
+            // Recycle connections proactively to avoid stale/dropped Aiven connections
+            config.setMaxLifetime(600_000L);        // 10 minutes
+            config.setIdleTimeout(300_000L);        // 5 minutes
+            config.setKeepaliveTime(120_000L);      // 2 minutes
+            config.setConnectionTimeout(20_000L);   // 20 seconds
+            config.setValidationTimeout(5_000L);    // 5 seconds
+            config.setInitializationFailTimeout(-1L);
+
+            // MySQL JDBC PreparedStatement & socket timeout tuning
+            config.addDataSourceProperty("cachePrepStmts", "true");
+            config.addDataSourceProperty("prepStmtCacheSize", "250");
+            config.addDataSourceProperty("prepStmtCacheSqlLimit", "2048");
+            config.addDataSourceProperty("connectTimeout", "10000");
+            config.addDataSourceProperty("socketTimeout", "30000");
+
+            DATA_SOURCE = new HikariDataSource(config);
+            Runtime.getRuntime().addShutdownHook(new Thread(DBUtil::closePool, "dprms-hikari-shutdown"));
+        } catch (IOException e) {
             throw new ExceptionInInitializerError("Failed to initialize database configuration: " + e.getMessage());
         }
     }
@@ -52,9 +80,19 @@ public final class DBUtil {
     }
 
     /**
-     * Opens and returns a new JDBC connection to the configured MySQL database.
+     * Borrows and returns a pooled JDBC connection to the configured MySQL database.
+     * Callers must close the connection (via try-with-resources) to return it to the pool.
      */
     public static Connection getConnection() throws SQLException {
-        return DriverManager.getConnection(url, username, password);
+        return DATA_SOURCE.getConnection();
+    }
+
+    /**
+     * Closes the HikariCP pool cleanly on application shutdown.
+     */
+    public static void closePool() {
+        if (!DATA_SOURCE.isClosed()) {
+            DATA_SOURCE.close();
+        }
     }
 }
